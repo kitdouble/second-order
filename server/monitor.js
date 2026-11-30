@@ -122,6 +122,12 @@ const LINK_PATTERNS = {
   sona: /^https:\/\/[a-z0-9-]+\.sona-systems\.com\/.*survey_code=XXXX/,
 };
 
+// Above this, downloads slow badly when many participants start together (a 35 MB study
+// left most of ~100 concurrent Prolific starters waiting 2 minutes on preload).
+const HEAVY_STIMULI_MB = 20;
+const BIG_IMAGE_BYTES = 200_000;
+const IMAGE_FILE = /\.(jpe?g|png|gif|webp|bmp|tiff?)$/i;
+
 export async function checkLaunch(user, studyId, { recruitment = 'prolific', completion_url, required_columns = [] } = {}) {
   const study = describeStudy(user, studyId);
   if (!study.revision) throw new StudyError('This study has no experiment yet.');
@@ -189,11 +195,24 @@ export async function checkLaunch(user, studyId, { recruitment = 'prolific', com
   const stimuli = JSON.parse(v.stimuli);
   const names = Object.keys(stimuli);
   if (names.length) {
-    const bytes = db.prepare(`SELECT COALESCE(SUM(size), 0) AS b FROM (SELECT DISTINCT sha256, size FROM stimuli WHERE sha256 IN (${names.map(() => '?').join(',')}))`)
-      .get(...Object.values(stimuli)).b;
+    const shas = [...new Set(Object.values(stimuli))];
+    const sizeOf = new Map(db.prepare(`SELECT DISTINCT sha256, size FROM stimuli WHERE sha256 IN (${shas.map(() => '?').join(',')})`)
+      .all(...shas).map((r) => [r.sha256, r.size]));
+    const bytes = shas.reduce((sum, sha) => sum + (sizeOf.get(sha) ?? 0), 0);
     const mb = Math.round(bytes / 1024 / 102.4) / 10;
+    const bigImages = names.filter((n) => IMAGE_FILE.test(n) && (sizeOf.get(stimuli[n]) ?? 0) > BIG_IMAGE_BYTES);
     if (!counts('trial_type').preload) add('warn', 'Preloading', `${names.length} stimuli but no preload(jsPsych) block: files load mid-trial, which can delay stimuli.`);
-    else add(mb > 100 ? 'warn' : 'pass', 'Stimuli', `${names.length} files, ${mb} MB${mb > 100 ? ': slow on weak connections; consider compressing' : ''}.`);
+    if (mb >= HEAVY_STIMULI_MB) {
+      const fixes = [
+        bigImages.length && `${bigImages.length} image(s) are over ${BIG_IMAGE_BYTES / 1000} KB (e.g. ${bigImages[0]}): resize them to the size they are shown at and compress them`,
+        recruitment === 'prolific' && 'open places in smaller batches (create_prolific_draft with fewer places, then add_prolific_places) so fewer people download at once',
+      ].filter(Boolean);
+      add('warn', 'Stimulus size', `Each participant downloads up to ${mb} MB (${names.length} files). When many people start at once, ` +
+        'as at a Prolific launch, downloads slow down: preloading can take minutes or time out, and trials start before their stimuli are ready.' +
+        (fixes.length ? ` To fix: ${fixes.join('; ')}.` : ' Compress the files or use smaller versions.'));
+    } else {
+      add('pass', 'Stimulus size', `${names.length} files, ${mb} MB per participant${bigImages.length ? `; ${bigImages.length} image(s) over ${BIG_IMAGE_BYTES / 1000} KB could be smaller` : ''}.`);
+    }
   }
 
   // Assignment
