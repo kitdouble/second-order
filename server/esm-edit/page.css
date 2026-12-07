@@ -497,11 +497,13 @@ h3 .link:hover {
   display: block;
   -webkit-appearance: none;
   appearance: none;
+  line-height: 40px; /* the 42px box less its borders: centres the value vertically */
   text-align: left;
 }
 
 .field input[type="time"]::-webkit-date-and-time-value {
   margin: 0;
+  line-height: 40px;
   text-align: left;
 }
 
