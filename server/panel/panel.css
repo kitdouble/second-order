@@ -695,3 +695,8 @@ pre.wrap {
 .unsaved p {
   margin: 0 0 8px;
 }
+
+/* Setting explanations: tooltips on the ESM pages only (server/esm-edit/tooltip.js). */
+.tip {
+  display: none;
+}

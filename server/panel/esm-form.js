@@ -2,25 +2,27 @@
 // It shows a study's ESM settings, saves changes, makes enrolment codes and, in the panel only, manages
 // edit links. The caller supplies the calls that reach the server (MCP tools in the panel, the edit-link
 // API on the page), so this file only knows the shape of the settings (esmSettings in server/esm.js).
-import { copy, date, el, plural, status_ } from './ui.js';
+import { copy, date, el, plural, status_, tip } from './ui.js';
 
 // Schedule fields as the form shows them, in order. Names are set_esm_schedule's.
+// The fourth entry is the tooltip that explains each one.
 const NUMBERS = [
-  ['prompts_per_day', 'Prompts per day', 1, 20],
-  ['days', 'Days from enrolment', 1, 365],
-  ['min_gap_minutes', 'Min. minutes between prompts', 1, 1440],
-  ['expires_after_minutes', 'Each prompt open for (min)', 1, 1440],
+  ['prompts_per_day', 'Prompts per day', 1, 20, 'How many notifications each participant gets per day, inside the daily window. 1 to 20.'],
+  ['days', 'Days from enrolment', 1, 365, 'How long the study runs for each participant, counted from the day they enter their code. 1 to 365.'],
+  ['min_gap_minutes', 'Min. minutes between prompts', 1, 1440, 'With random timing, prompts are always at least this many minutes apart.'],
+  ['expires_after_minutes', 'Each prompt open for (min)', 1, 1440, 'How long a notification\'s survey stays available. After this the prompt counts as missed.'],
 ];
 const SWITCHES = [
-  ['show_next_prompt_time', 'Show participants when their next prompt is due'],
-  ['allow_reschedule', 'Let participants see the full schedule and reschedule prompts'],
-  ['start_tomorrow', 'No prompts on the day of enrolment'],
-  ['start_with_survey', 'Offer a first survey straight after enrolment'],
-  ['one_survey_per_day', 'After one completed survey, cancel the rest of that day\'s prompts'],
-  ['participant_initiated', 'Participants can also start a survey themselves (event-contingent)'],
+  ['show_next_prompt_time', 'Show participants when their next prompt is due', 'The app shows the time of the next notification, so participants can plan around it.'],
+  ['allow_reschedule', 'Let participants see the full schedule and reschedule prompts', 'Participants can view every upcoming prompt and move one to a time that suits them better.'],
+  ['start_tomorrow', 'No prompts on the day of enrolment', 'Prompts begin the day after a participant enrols, so day 1 is a full day.'],
+  ['start_with_survey', 'Offer a first survey straight after enrolment', 'Right after entering their code, participants can complete a survey at once, for example as a practice run.'],
+  ['one_survey_per_day', 'After one completed survey, cancel the rest of that day\'s prompts', 'For daily-diary designs: once a participant completes a survey, they get no more prompts until tomorrow.'],
+  ['participant_initiated', 'Participants can also start a survey themselves (event-contingent)', 'Event-contingent sampling: participants open a survey from the app whenever the event you study happens, as well as the scheduled prompts.'],
 ];
 
-const field = (label, input, hint) => el('label', { class: 'field' }, el('span', {}, label), input, hint ? el('small', {}, hint) : null);
+const field = (label, input, hint, help) => el('label', { class: 'field' }, el('span', {}, label, help ? tip(help) : null), input, hint ? el('small', {}, hint) : null);
+const switchRow = (input, label, help) => el('label', { class: 'check' }, input, el('span', {}, label, help ? tip(help) : null));
 const tile = (value, label) => el('div', { class: 'tile' }, el('strong', {}, String(value ?? '–')), el('span', {}, label));
 export const describeValue = (v) => (v == null || v === '' ? '(none)' : typeof v === 'boolean' ? (v ? 'on' : 'off') : String(v));
 export const describeChanges = (changes) => Object.entries(changes).map(([k, v]) => `${k}: ${describeValue(v)}`).join(', ');
@@ -94,7 +96,8 @@ export function mountEsmSettings(container, options) {
       el('input', { type: 'radio', name: 'esm-mode', value, checked: mode === value, disabled: disabled || off }),
       el('span', {}, el('strong', {}, label), el('small', {}, hint)));
     const surveyUrl = el('input', { type: 'url', value: settings.survey_url ?? '', disabled, placeholder: 'https://yourschool.qualtrics.com/jfe/form/SV_…' });
-    const surveyField = field('Qualtrics survey link', surveyUrl, 'The anonymous link. The app adds participant, sessionNumber, notificationTime and timezone to it.');
+    const surveyField = field('Qualtrics survey link', surveyUrl, 'The anonymous link. The app adds participant, sessionNumber, notificationTime and timezone to it.',
+      'Each notification opens this survey. Use the anonymous link from Qualtrics (Distributions, Anonymous link).');
 
     const type = el('select', { disabled },
       el('option', { value: 'random', selected: sched.schedule_type === 'random' }, 'Random times in the window'),
@@ -113,7 +116,7 @@ export function mountEsmSettings(container, options) {
 
     const form = el('form', { class: 'esm-form', novalidate: true, onsubmit: (e) => { e.preventDefault(); submit(); } },
       el('div', { class: 'form-grid' },
-        field('Study name in the app', title, 'What participants see; the study title stays researcher-facing.')),
+        field('Study name in the app', title, 'What participants see; the study title stays researcher-facing.', 'Shown to participants in the MetaForge app and in their notifications.')),
       settings.self_service
         ? el('div', { hidden: true }, modeRadio('qualtrics', '', '', false))
         : [el('h3', {}, 'Where each prompt opens'),
@@ -123,15 +126,17 @@ export function mountEsmSettings(container, options) {
       surveyField,
       el('h3', {}, 'Schedule'),
       el('div', { class: 'form-grid' },
-        field('Prompt timing', type),
-        field('Daily window starts', start, 'Participant\'s own time zone'),
-        field('Daily window ends', end),
-        NUMBERS.map(([name, label]) => field(label, numbers[name])),
-        field('End after this many sessions', goal, 'Leave empty for no goal'),
-        field('Contact email in the app', email, 'Leave empty for none')),
-      el('div', { class: 'switches' }, SWITCHES.map(([name, label]) => el('label', { class: 'check' }, switches[name], el('span', {}, label)))),
+        field('Prompt timing', type, null, 'Random: prompts at unpredictable times inside the window, at least the minimum gap apart. Evenly spaced: the same times every day.'),
+        field('Daily window starts', start, 'Participant\'s own time zone', 'No prompts before this time. Times follow each participant\'s phone, wherever they are.'),
+        field('Daily window ends', end, null, 'No prompts after this time.'),
+        NUMBERS.map(([name, label, , , help]) => field(label, numbers[name], null, help)),
+        field('End after this many sessions', goal, 'Leave empty for no goal', 'The study ends for a participant once they complete this many surveys, even before the last day.'),
+        field('Contact email in the app', email, 'Leave empty for none', 'Adds a "contact researcher" button in the app that writes to this address.')),
+      el('h3', {}, 'Options'),
+      el('div', { class: 'switches' }, SWITCHES.map(([name, label, help]) => switchRow(switches[name], label, help))),
       settings.configured
-        ? [el('h3', {}, 'Enrolment'), el('label', { class: 'check' }, closed, el('span', {}, 'Closed: refuse new enrolments and sessions'))]
+        ? [el('h3', {}, 'Enrolment'), el('div', { class: 'switches' }, switchRow(closed, 'Closed: refuse new enrolments and sessions',
+            'Turn on to end the study: new codes stop working and no more sessions are recorded. Turn off to reopen.'))]
         : null,
       el('div', { class: 'form-actions' }, saveButton, said),
       el('p', { class: 'muted' }, settings.configured
@@ -201,7 +206,9 @@ export function mountEsmSettings(container, options) {
     }
     settingsForm = { unsaved: () => settings.configured && editable && Object.keys(wanted()).length > 0, save: submit };
 
-    container.replaceChildren(el('div', { class: 'pad' },
+    // Each part is an esm-card: the ESM pages draw them as cards, the panel as plain blocks.
+    const card = (...content) => el('section', { class: 'esm-card' }, ...content);
+    container.replaceChildren(el('div', { class: 'pad' }, card(
       el('h3', {}, settings.configured ? 'ESM settings' : 'Set up experience sampling',
         refresh ? el('button', { class: 'link', type: 'button', onclick: async () => { try { update(await refresh(), true); } catch { /* keep what is shown */ } } }, 'Refresh') : null),
       settings.configured
@@ -210,16 +217,19 @@ export function mountEsmSettings(container, options) {
             el('span', { class: 'muted', style: 'align-self:center' }, settings.survey_url ? 'Sessions open a Qualtrics survey' : 'Sessions run this study\'s experiment'))
         : null,
       !editable && notEditable ? el('p', { class: 'note' }, notEditable) : null,
-      form,
-      settings.configured && status ? statusSection() : null,
-      settings.configured ? codesSection() : null,
-      settings.configured ? el('h3', {}, 'Qualtrics instructions') : null,
-      settings.qualtrics_setup ? qualtricsSection(settings.qualtrics_setup) : null,
-      settings.qualtrics_setup?.session_info ? sessionInfoSection(settings.qualtrics_setup.session_info) : null,
-      settings.configured && intakeSetup ? intakeSection() : null,
-      links && settings.edit_links ? linksSection() : null,
-      settings.self_service ? el('p', { class: 'muted' }, settings.self_service.retention, ` Due: ${new Date(settings.self_service.deleted_after).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}, unless the study is used before then.`) : null,
-      settings.self_service && deleteStudy ? deleteSection() : null));
+      form),
+      settings.configured && status ? card(statusSection()) : null,
+      settings.configured ? card(codesSection()) : null,
+      settings.configured || settings.qualtrics_setup
+        ? card(
+            settings.configured ? el('h3', {}, 'Qualtrics instructions') : null,
+            settings.qualtrics_setup ? qualtricsSection(settings.qualtrics_setup) : null,
+            settings.qualtrics_setup?.session_info ? sessionInfoSection(settings.qualtrics_setup.session_info) : null,
+            settings.configured && intakeSetup ? intakeSection() : null)
+        : null,
+      links && settings.edit_links ? card(linksSection()) : null,
+      settings.self_service ? el('p', { class: 'muted retention' }, settings.self_service.retention, ` Due: ${new Date(settings.self_service.deleted_after).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}, unless the study is used before then.`) : null,
+      settings.self_service && deleteStudy ? card(deleteSection()) : null));
     resized();
   }
 
@@ -280,9 +290,10 @@ export function mountEsmSettings(container, options) {
         tile(settings.codes.withdrawn, 'withdrawn'), tile(settings.codes.test, 'test codes')),
       el('form', { class: 'esm-form codes-form', novalidate: true, onsubmit: generate },
         el('div', { class: 'form-grid' },
-          field('How many', count, 'One per participant, single use'),
-          field('Label (optional)', label, 'Kept with the codes, to tell batches apart')),
-        el('label', { class: 'check' }, test, el('span', {}, 'Test codes: sessions run the preview and are saved as test data')),
+          field('How many', count, 'One per participant, single use', 'Each participant enters one code in the app to enrol. A code works once. Up to 500 at a time.'),
+          field('Label (optional)', label, 'Kept with the codes, to tell batches apart', 'A note such as "Wave 1" or "Pilot", shown next to each code and in downloads.')),
+        el('div', { class: 'switches' }, switchRow(test, 'Test codes: sessions run the preview and are saved as test data',
+          'Use test codes to try the study on your own phone. Their sessions are marked as test, so they stay out of your real data.')),
         el('div', { class: 'form-actions' }, make, said)),
       newCodes
         ? el('div', { class: 'new-codes' },

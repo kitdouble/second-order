@@ -29,3 +29,12 @@ export async function copy(text, input) {
     return false;
   }
 }
+
+/**
+ * A small "i" that explains a setting. The ESM pages show `text` in a floating tooltip on hover or focus
+ * (server/esm-edit/tooltip.js); the panel hides it. Clicks don't reach the label it sits in.
+ */
+export const tip = (text) => el('span', {
+  class: 'tip', tabindex: 0, role: 'img', 'aria-label': text, 'data-tip': text,
+  onclick: (e) => { e.preventDefault(); e.stopPropagation(); },
+}, 'i');

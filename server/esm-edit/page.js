@@ -2,19 +2,17 @@
 // settings and makes codes with the shared form. An owner link (a self-service study) also shows participants
 // and can delete the study. The secret in the URL is the only credential; every call
 // sends it in the path to /api/esm-edit/<secret>.
-import '../panel/panel.css';
 import './page.css';
 import { date, el } from '../panel/ui.js';
 import { mountEsmSettings } from '../panel/esm-form.js';
 import { citation, reportFooter } from './report.js';
+import { installTooltips, introOnce } from './tooltip.js';
 
 const token = decodeURIComponent(location.pathname.split('/').filter(Boolean).pop() ?? '');
 const root = document.getElementById('root');
 
-const dark = window.matchMedia('(prefers-color-scheme: dark)');
-const theme = () => { document.documentElement.dataset.theme = dark.matches ? 'dark' : 'light'; };
-theme();
-dark.addEventListener('change', theme);
+installTooltips();
+introOnce();
 
 async function api(path, body) {
   const response = await fetch(`/api/esm-edit/${encodeURIComponent(token)}${path}`, body
@@ -36,12 +34,15 @@ function download(filename, mimeType, text) {
 }
 
 function header(title) {
-  return el('div', { class: 'bar' }, el('span', { class: 'brand' }, 'Second Order'), el('span', { class: 'title' }, title));
+  return el('div', { class: 'bar' },
+    el('div', { class: 'bar-inner' },
+      el('span', { class: 'brand' }, el('span', { class: 'mark', 'aria-hidden': 'true' }), 'Second Order'),
+      el('span', { class: 'title' }, title)));
 }
 
 function fail(message) {
   root.replaceChildren(header('ESM settings'), el('div', { class: 'page' },
-    el('div', { class: 'pad' }, el('h3', {}, 'This link can\'t be used'), el('p', {}, message)),
+    el('header', { class: 'hero rise' }, el('p', { class: 'eyebrow' }, 'ESM settings'), el('h1', {}, 'This link can\'t be used'), el('p', { class: 'lead' }, message)),
     reportFooter('/api/esm-report')));
 }
 
@@ -56,9 +57,11 @@ function fail(message) {
   const owner = state.kind === 'owner';
   const form = el('div', {});
   root.replaceChildren(
-    header(state.study.title),
+    header('ESM settings'),
     el('div', { class: 'page' },
-      el('div', { class: 'pad intro' },
+      el('header', { class: 'hero rise' },
+        el('p', { class: 'eyebrow' }, owner ? 'Your ESM study' : `Shared by ${state.shared_by}`),
+        el('h1', {}, state.study.title),
         owner
           ? el('p', { class: 'note' },
               el('strong', {}, 'This is your private link to this study. '),
