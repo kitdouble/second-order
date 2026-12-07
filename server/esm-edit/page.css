@@ -487,6 +487,24 @@ h3 .link:hover {
   box-shadow: 0 0 0 4px var(--accent-soft);
 }
 
+/* iOS Safari gives date and time inputs an intrinsic minimum width and centred text: keep them in their column. */
+.field input {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.field input[type="time"] {
+  display: block;
+  -webkit-appearance: none;
+  appearance: none;
+  text-align: left;
+}
+
+.field input[type="time"]::-webkit-date-and-time-value {
+  margin: 0;
+  text-align: left;
+}
+
 .field input::placeholder,
 .codes-text::placeholder {
   color: #b0b0b6;
