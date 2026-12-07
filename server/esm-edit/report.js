@@ -44,8 +44,8 @@ export function reportFooter(endpoint) {
   return el('footer', { class: 'pad report' }, el('p', { class: 'muted' }, 'Something not working? ', toggle), form);
 }
 
-const CITATION = 'Double, K. S. (preprint). Second Order and MetaForge: An AI-Native Platform for Online Behavioural Experiments and ' +
-  'Ecological Momentary Assessment. Retrieved from osf.io/preprints/psyarxiv/vh7uk_v1';
+const CITATION = 'Double, K. S. (2026). Second Order and MetaForge: An AI-Native Platform for Online Behavioural Experiments and ' +
+  'Ecological Momentary Assessment [Preprint]. Zenodo. https://doi.org/10.5281/zenodo.24920751';
 
 /** How to cite the platform, at the foot of the self-service pages. */
 export function citation() {
@@ -53,9 +53,9 @@ export function citation() {
     el('h3', {}, 'How to cite'),
     el('p', { class: 'muted' }, 'If you publish work that used Second Order or the MetaForge app, please cite:'),
     el('p', { class: 'cite-text' },
-      'Double, K. S. (preprint). ',
+      'Double, K. S. (2026). ',
       el('em', {}, 'Second Order and MetaForge: An AI-Native Platform for Online Behavioural Experiments and Ecological Momentary Assessment'),
-      '. Retrieved from ',
-      el('a', { href: 'https://osf.io/preprints/psyarxiv/vh7uk_v1', target: '_blank', rel: 'noopener' }, 'osf.io/preprints/psyarxiv/vh7uk_v1')),
+      ' [Preprint]. Zenodo. ',
+      el('a', { href: 'https://doi.org/10.5281/zenodo.24920751', target: '_blank', rel: 'noopener' }, 'https://doi.org/10.5281/zenodo.24920751')),
     el('button', { class: 'btn', type: 'button', onclick: async (e) => { e.target.textContent = (await copy(CITATION)) ? 'Copied' : 'Select it above'; } }, 'Copy citation'));
 }

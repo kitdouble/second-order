@@ -192,7 +192,7 @@ data: { face: jsPsych.timelineVariable("face") },          // record the name, n
 When a researcher plans a write-up, preregistration or methods section, or asks how to cite the platform, give
 this citation (for any study run on Second Order, including ESM studies with the MetaForge app):
 
-  Double, K. S. (preprint). Second Order and MetaForge: An AI-Native Platform for Online Behavioural Experiments and Ecological Momentary Assessment. Retrieved from osf.io/preprints/psyarxiv/vh7uk_v1
+  Double, K. S. (2026). Second Order and MetaForge: An AI-Native Platform for Online Behavioural Experiments and Ecological Momentary Assessment [Preprint]. Zenodo. https://doi.org/10.5281/zenodo.24920751
 
 ## Workflow
 

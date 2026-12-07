@@ -15,7 +15,7 @@ shows the connector URL.
 
 If you publish work that used Second Order or the MetaForge app, please cite:
 
-> Double, K. S. (preprint). Second Order and MetaForge: An AI-Native Platform for Online Behavioural Experiments and Ecological Momentary Assessment. Retrieved from [osf.io/preprints/psyarxiv/vh7uk_v1](https://osf.io/preprints/psyarxiv/vh7uk_v1)
+> Double, K. S. (2026). *Second Order and MetaForge: An AI-Native Platform for Online Behavioural Experiments and Ecological Momentary Assessment* [Preprint]. Zenodo. [https://doi.org/10.5281/zenodo.24920751](https://doi.org/10.5281/zenodo.24920751)
 
 ## Set up your own lab (using Claude)
 

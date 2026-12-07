@@ -68,9 +68,9 @@ const sections = [
       <>
         <p>If you publish work that used Second Order or the MetaForge app, please cite:</p>
         <p className="about-cite">
-          Double, K. S. (preprint). <em>Second Order and MetaForge: An AI-Native Platform for Online Behavioural
-          Experiments and Ecological Momentary Assessment</em>. Retrieved from{' '}
-          <a href="https://osf.io/preprints/psyarxiv/vh7uk_v1">osf.io/preprints/psyarxiv/vh7uk_v1</a>
+          Double, K. S. (2026). <em>Second Order and MetaForge: An AI-Native Platform for Online Behavioural
+          Experiments and Ecological Momentary Assessment</em> [Preprint]. Zenodo.{' '}
+          <a href="https://doi.org/10.5281/zenodo.24920751">https://doi.org/10.5281/zenodo.24920751</a>
         </p>
       </>
     ),
