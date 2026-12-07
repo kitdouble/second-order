@@ -140,7 +140,8 @@ export function mountEsmSettings(container, options) {
         : null,
       el('div', { class: 'form-actions' }, saveButton, said),
       el('p', { class: 'muted' }, settings.configured
-        ? 'Saved changes are live at once. Participants already enrolled keep the schedule they enrolled with.'
+        ? 'Schedule changes apply to people who enrol from now on, including with codes you have already made; anyone already enrolled keeps the schedule they enrolled with. ' +
+          'The study name, survey link and Closed apply to everyone at once.'
         : 'Defaults are MetaForge\'s. Saving makes this an ESM study; then make codes below.'));
 
     const currentMode = () => form.querySelector('input[name="esm-mode"]:checked')?.value ?? mode;
@@ -192,7 +193,7 @@ export function mountEsmSettings(container, options) {
         update(result.settings, true);
         // The new form replaced this one: report there.
         container.querySelector('.form-message').replaceChildren(...message(warnings.length ? 'warning' : 'good',
-          ['Saved. ' + (wasConfigured ? 'Live now.' : 'This is now an ESM study.'), ...warnings].join(' ')));
+          [wasConfigured ? 'Saved.' : 'Saved. This is now an ESM study.', ...warnings].join(' ')));
         resized();
         tell(`${wasConfigured ? 'saved' : 'set up the ESM study with'} ${describeChanges(changes)}.` +
           (warnings.length ? ` Warnings shown: ${warnings.join(' ')}` : '') +
@@ -241,7 +242,7 @@ export function mountEsmSettings(container, options) {
       const created = new Date().toISOString();
       newCodes = { codes: result.codes.map((code) => ({ code, label: args.label ?? null, test: args.test, created })), test: args.test, note: result.note, created };
       update(result.settings, true);
-      if (afterSave) container.querySelector('.form-message').replaceChildren(...message('good', 'Saved. Live now.'));
+      if (afterSave) container.querySelector('.form-message').replaceChildren(...message('good', 'Saved.'));
       tell(`generated ${plural(args.count, args.test ? 'test code' : 'enrolment code')}${args.label ? ` labelled "${args.label}"` : ''}.`);
     } catch (err) {
       if (button) button.disabled = false;

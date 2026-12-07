@@ -66,10 +66,10 @@ function fail(message) {
           ? el('p', { class: 'note' },
               el('strong', {}, 'This is your private link to this study. '),
               'Bookmark it and keep it to yourself: anyone with it can change the study. If you lose it, ask the person who gave you the sign-up key for a new one. ',
-              'Saved changes are live for participants at once.')
+              'Schedule changes apply to people who enrol after you save; anyone already enrolled keeps the schedule they enrolled with. The study name, survey link and closing the study apply to everyone at once.')
           : el('p', { class: 'note' },
               `${state.shared_by} shared this page so you can change the ESM settings of "${state.study.title}" and make enrolment codes. `,
-              'Saved changes are live for participants at once. ',
+              'Schedule changes apply to people who enrol after you save; anyone already enrolled keeps the schedule they enrolled with. The study name, survey link and closing the study apply to everyone at once. ',
               `This link works until ${date(state.expires)}; keep it to yourself.`)),
       form,
       citation(),
